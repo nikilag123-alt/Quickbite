@@ -4,41 +4,59 @@
     "name": "Cold Brew Espresso",
     "category": "Coffee",
     "price": 140,
-    "available": true
+    "available": true,
+    "description": "Slow-steeped coffee, bold flavour, zero fuss.",
+    "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85",
+    "tag": "BOLD & CHILLED"
   },
   {
     "id": 2,
     "name": "Caramel Cappuccino",
     "category": "Coffee",
     "price": 180,
-    "available": true
+    "available": true,
+    "description": "Silky foam meets a buttery caramel finish.",
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=85",
+    "tag": "CAF\u00c9 FAVOURITE"
   },
   {
     "id": 3,
     "name": "Crispy Cheese Nachos",
     "category": "Snacks",
     "price": 160,
-    "available": true
+    "available": true,
+    "description": "Crunchy bites with a generous cheesy kick.",
+    "image": "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=900&q=85",
+    "tag": "SHARE THE JOY"
   },
   {
     "id": 4,
     "name": "Peri-Peri Fries",
     "category": "Snacks",
     "price": 120,
-    "available": true
+    "available": true,
+    "description": "Golden fries tossed in a lively spice mix.",
+    "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85",
+    "tag": "A LITTLE HEAT"
   },
   {
     "id": 5,
     "name": "Grilled Paneer Wrap",
     "category": "Meals",
     "price": 220,
-    "available": true
+    "available": true,
+    "description": "Smoky paneer, crisp greens and a soft wrap.",
+    "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=85",
+    "tag": "FRESH & FILLING"
   },
   {
     "id": 6,
     "name": "Smoky Chicken Bowl",
     "category": "Meals",
     "price": 260,
-    "available": true
+    "available": true,
+    "description": "A hearty bowl layered with smoky, savoury goodness.",
+    "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85",
+    "tag": "THE BIG CRAVE"
   }
 ]
