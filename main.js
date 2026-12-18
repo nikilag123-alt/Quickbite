@@ -16,15 +16,16 @@ import {
     renderDetails
 } from './ui.js';
 
-// Application data
+// Application state
 let menu = [];
 let cart = readStore(CART_KEY);
 let category = 'All';
 let searchTimer;
 
-// HTML elements
-const $ = selector => document.querySelector(selector);
+// DOM selector
+const $ = (selector) => document.querySelector(selector);
 
+// HTML elements
 const grid = $('#menuGrid');
 const featuredGrid = $('#featuredGrid');
 const searchInput = $('#searchInput');
@@ -47,7 +48,7 @@ function setupTheme() {
     });
 }
 
-// Cart functions
+// Update cart
 function updateCart() {
     writeStore(CART_KEY, cart);
 
@@ -58,12 +59,13 @@ function updateCart() {
     });
 }
 
+// Add items to cart
 function addToCart(id) {
-    const item = menu.find(food => food.id === Number(id));
+    const item = menu.find((food) => food.id === Number(id));
 
     if (!item) return;
 
-    const existing = cart.find(food => food.id === item.id);
+    const existing = cart.find((food) => food.id === item.id);
 
     if (existing) {
         existing.qty++;
@@ -75,13 +77,13 @@ function addToCart(id) {
     showToast('Added to your bag!');
 }
 
-// Menu rendering
+// Refresh menu
 function refreshMenu() {
     if (!grid) return;
 
     const term = (searchInput?.value || '').trim().toLowerCase();
 
-    let filteredItems = menu.filter(item => {
+    let filteredItems = menu.filter((item) => {
         const matchesCategory =
             category === 'All' || item.category === category;
 
@@ -117,14 +119,14 @@ searchInput?.addEventListener('input', () => {
 sortSelect?.addEventListener('change', refreshMenu);
 
 // Category filters
-filters?.addEventListener('click', event => {
+filters?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-category]');
 
     if (!button) return;
 
     category = button.dataset.category;
 
-    filters.querySelectorAll('.filter').forEach(filter => {
+    filters.querySelectorAll('.filter').forEach((filter) => {
         filter.classList.toggle('active', filter === button);
     });
 
@@ -132,7 +134,7 @@ filters?.addEventListener('click', event => {
 });
 
 // Event delegation
-document.addEventListener('click', event => {
+document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-action]');
 
     if (!button) return;
@@ -145,17 +147,17 @@ document.addEventListener('click', event => {
     }
 
     if (button.dataset.action === 'remove') {
-        cart = cart.filter(item => item.id !== id);
+        cart = cart.filter((item) => item.id !== id);
         updateCart();
     }
 });
 
-// Order history
+// Load order history
 function loadOrders() {
     renderOrders(readStore(ORDERS_KEY), $('#ordersList'));
 }
 
-// Checkout
+// Place order
 function placeOrder() {
     if (!cart.length) {
         showToast('Your bag is empty!');
@@ -167,7 +169,7 @@ function placeOrder() {
     const order = {
         id: Date.now().toString().slice(-7),
         date: new Date().toISOString(),
-        items: cart.map(item => ({ ...item })),
+        items: cart.map((item) => ({ ...item })),
         total: cart.reduce(
             (sum, item) => sum + item.price * item.qty,
             0
@@ -175,7 +177,6 @@ function placeOrder() {
     };
 
     orders.unshift(order);
-
     writeStore(ORDERS_KEY, orders);
 
     cart = [];
@@ -196,7 +197,7 @@ $('#closeCart')?.addEventListener('click', () => {
     overlay?.classList.remove('open');
 });
 
-overlay?.addEventListener('click', event => {
+overlay?.addEventListener('click', (event) => {
     if (event.target === overlay) {
         overlay.classList.remove('open');
     }
@@ -204,11 +205,22 @@ overlay?.addEventListener('click', event => {
 
 $('#checkoutButton')?.addEventListener('click', placeOrder);
 
-// Load menu and product details
+// Initialize application
 async function init() {
     setupTheme();
     updateCart();
     loadOrders();
+
+    // Active navigation
+    document.querySelectorAll('.navbar nav a').forEach((link) => {
+        const currentPage =
+            location.pathname.split('/').pop() || 'index.html';
+
+        link.classList.toggle(
+            'active',
+            link.getAttribute('href') === currentPage
+        );
+    });
 
     try {
         menu = await getMenu();
@@ -236,7 +248,7 @@ async function init() {
             const params = new URLSearchParams(location.search);
             const id = Number(params.get('id'));
 
-            const selectedItem = menu.find(item => item.id === id);
+            const selectedItem = menu.find((item) => item.id === id);
 
             renderDetails(selectedItem, detailBox);
         }
@@ -254,16 +266,6 @@ async function init() {
         }
     }
 }
-
-// Active navigation
-document.querySelectorAll('.navbar nav a').forEach(link => {
-    const currentPage = location.pathname.split('/').pop();
-
-    link.classList.toggle(
-        'active',
-        link.getAttribute('href') === currentPage
-    );
-});
 
 // Start application
 init();
