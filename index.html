@@ -1,1 +1,165 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101b2b"><title>Make room for flavour | QuickBite</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><div class="topline">GOOD FOOD, GOOD ENERGY <span>•</span> MADE FRESH, JUST FOR YOU</div><header class="navbar"><a class="brand" href="index.html"><span class="brand-mark">Q</span> quickbite<span class="brand-dot">.</span></a><nav><a href="index.html" data-page="home" class="active">Home</a><a href="menu.html" data-page="menu">Explore menu</a><a href="vibe.html" data-page="vibe">Our vibe</a><a href="orders.html" data-page="orders">My orders</a></nav><button class="cart-button" id="cartButton">Your bag <span id="cartCount">0</span></button></header><main><section class="hero" id="home"><div class="hero-copy"><p class="eyebrow"><span></span> YOUR NEXT FAVOURITE IS HERE</p><h1>Big cravings.<br><em>Zero</em> boring bites.</h1><p class="hero-text">From coffee that wakes up your day to bites worth talking about — find your kind of delicious.</p><div class="hero-actions"><a class="primary-btn" href="menu.html">Explore the menu <b>↗</b></a><span class="delivery-note">✦ Freshly made. Happily served.</span></div><div class="hero-stats"><div><strong>06</strong><small>signature picks</small></div><div><strong>100%</strong><small>crave-worthy</small></div><div><strong>∞</strong><small>good moods</small></div></div></div><div class="hero-visual"><div class="hero-photo"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1100&q=90" alt="Colourful fresh meal bowl"><div class="photo-label">THE GOOD STUFF <span>↗</span></div></div><div class="floating-sticker">MADE<br>WITH<br>MOOD <b>✳</b></div><div class="round-note">FRESH<br>BITES<br>ONLY</div></div></section><section class="home-callout"><p class="eyebrow">GOOD FOOD, NO GUESSWORK</p><h2>Your cravings called.<br><em>We saved you a seat.</em></h2><a class="primary-btn" href="menu.html">See what's cooking <b>↗</b></a></section></main><footer><a class="brand" href="index.html"><span class="brand-mark">Q</span> quickbite<span class="brand-dot">.</span></a><p>Eat well. Feel good. Repeat.</p><span>© 2026 QuickBite</span></footer><div class="toast" id="toast" role="status"></div><div class="cart-overlay" id="cartOverlay"><div class="cart-panel"><button class="close-cart" id="closeCart" aria-label="Close cart">×</button><p class="eyebrow">YOUR PICKS</p><h2>Your bag<span class="brand-dot">.</span></h2><div id="cartItems" class="cart-items"><p class="empty-cart">Your bag is taking a little nap. Add something tasty!</p></div><div class="cart-total"><span>Total</span><strong id="cartTotal">₹0</strong></div><button class="checkout-btn" id="checkoutButton">Place order <span>↗</span></button></div></div><script src="script.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101b2b">
+    <title>Make room for flavour | QuickBite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('quickbite-theme') || 'light' } catch (e) { }</script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="topline">GOOD FOOD, GOOD ENERGY <span>•</span> MADE FRESH, JUST FOR YOU</div>
+    <header class="navbar"><a class="brand" href="index.html"><span class="brand-mark">Q</span> quickbite<span
+                class="brand-dot">.</span></a>
+        <nav><a href="index.html" data-page="home">Home</a><a href="menu.html" data-page="menu">Explore menu</a><a
+                href="vibe.html" data-page="vibe">Our vibe</a><a href="orders.html" data-page="orders">My orders</a>
+        </nav>
+        <div class="nav-actions"><button class="theme-toggle" id="themeToggle" type="button">☾ Dark</button><button
+                class="cart-button" id="cartButton">Your bag <span id="cartCount">0</span></button></div>
+    </header>
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-copy">
+                <p class="eyebrow"><span></span> YOUR NEXT FAVOURITE IS HERE</p>
+                <h1>Big cravings.<br><em>Zero</em> boring bites.</h1>
+                <p class="hero-text">From coffee that wakes up your day to bites worth talking about — find your kind of
+                    delicious.</p>
+                <div class="hero-actions"><a class="primary-btn" href="menu.html">Explore the menu <b>↗</b></a><span
+                        class="delivery-note">✦ Freshly made. Happily served.</span></div>
+                <div class="hero-stats">
+                    <div><strong>06</strong><small>signature picks</small></div>
+                    <div><strong>100%</strong><small>crave-worthy</small></div>
+                    <div><strong>∞</strong><small>good moods</small></div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-photo hero-slider"><a class="hero-slide active" href="menu.html"><img
+                            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1100&q=90"
+                            alt="Colourful fresh meal bowl"><span class="slide-caption">THE GOOD STUFF
+                            <b>↗</b></span></a><a class="hero-slide" href="menu.html"><img
+                            src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=1100&q=90"
+                            alt="Fresh iced coffee"><span class="slide-caption">COFFEE O’CLOCK <b>↗</b></span></a><a
+                        class="hero-slide" href="menu.html"><img
+                            src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=1100&q=90"
+                            alt="Crispy golden fries"><span class="slide-caption">CRUNCH TIME <b>↗</b></span></a>
+                    <div class="slider-controls"><button id="slidePrev" aria-label="Previous image">‹</button>
+                        <div><button class="slider-dot active" aria-label="Show image 1"></button><button
+                                class="slider-dot" aria-label="Show image 2"></button><button class="slider-dot"
+                                aria-label="Show image 3"></button></div><button id="slideNext"
+                            aria-label="Next image">›</button>
+                    </div>
+                </div>
+                <div class="floating-sticker">MADE<br>WITH<br>MOOD <b>✳</b></div>
+                <div class="round-note">FRESH<br>BITES<br>ONLY</div>
+            </div>
+        </section>
+        <section class="home-callout">
+            <p class="eyebrow">GOOD FOOD, NO GUESSWORK</p>
+            <h2>Your cravings called.<br><em>We saved you a seat.</em></h2><a class="primary-btn" href="menu.html">See
+                what's cooking <b>↗</b></a>
+        </section>
+        <section class="home-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">THE CROWD PLEASERS</p>
+                    <h2>QuickBite <em>favourites.</em></h2>
+                    <p class="section-sub">A few good reasons to take a little break.</p>
+                </div><a class="text-link" href="menu.html">View full menu ↗</a>
+            </div>
+            <div class="menu-grid compact-grid" id="featuredGrid">
+                <p class="loading">Getting favourites ready…</p>
+            </div>
+        </section>
+        <section class="benefits-section">
+            <p class="eyebrow">THE QUICKBITE PROMISE</p>
+            <h2>Little things that make<br><em>a big difference.</em></h2>
+            <div class="benefit-grid">
+                <article><span>✳</span>
+                    <h3>Freshly picked</h3>
+                    <p>Feel-good favourites made for your everyday cravings.</p>
+                </article>
+                <article><span>↗</span>
+                    <h3>Easy ordering</h3>
+                    <p>Find your pick, add it to your bag and keep things simple.</p>
+                </article>
+                <article><span>♡</span>
+                    <h3>Made for moments</h3>
+                    <p>From solo snack breaks to sharing something delicious.</p>
+                </article>
+                <article><span>☼</span>
+                    <h3>Good energy</h3>
+                    <p>A little flavour and a little joy, whenever you need it.</p>
+                </article>
+            </div>
+        </section>
+        <section class="offer-strip">
+            <div>
+                <p class="eyebrow">YOUR NEXT LITTLE TREAT</p>
+                <h2>Good mood.<br><em>Great food.</em></h2>
+                <p>Explore the menu and find something worth looking forward to.</p><a class="primary-btn"
+                    href="menu.html">Find your happy ↗</a>
+            </div><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=90"
+                alt="Fresh and colourful gourmet food bowl">
+        </section>
+        <section class="reviews-section">
+            <p class="eyebrow">THE GOOD WORD</p>
+            <h2>Small bites.<br><em>Big smiles.</em></h2>
+            <div class="review-grid">
+                <blockquote>“Found my new coffee-break favourite. Simple, tasty and just right.”<cite>— A happy coffee
+                        person</cite></blockquote>
+                <blockquote>“The menu makes choosing lunch way more fun than it should be.”<cite>— A regular snack
+                        explorer</cite></blockquote>
+                <blockquote>“Quick to browse, easy to order, and plenty of feel-good picks.”<cite>— Team
+                        QuickBite</cite></blockquote>
+            </div>
+        </section>
+    </main>
+    <section class="subscribe-section">
+        <div>
+            <p class="eyebrow">A LITTLE GOODNESS IN YOUR INBOX</p>
+            <h2>Stay in the <em>loop.</em></h2>
+            <p>Get fresh updates, new menu drops and feel-good offers.</p>
+        </div>
+        <form id="subscribeForm" class="subscribe-form"><label class="sr-only" for="subscribeEmail">Email
+                address</label><input id="subscribeEmail" type="email" placeholder="Enter your email address"
+                required><button class="primary-btn" type="submit">Subscribe ↗</button></form>
+    </section>
+    <footer><a class="brand" href="index.html"><span class="brand-mark">Q</span> quickbite<span
+                class="brand-dot">.</span></a>
+        <p>Eat well. Feel good. Repeat.</p>
+        <div class="footer-links"><a href="menu.html">Explore menu</a><a href="vibe.html">Our vibe</a><a
+                href="orders.html">My orders</a></div><span>© 2026 QuickBite</span>
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="cart-overlay" id="cartOverlay">
+        <div class="cart-panel" role="dialog" aria-modal="true" aria-label="Your bag"><button class="close-cart"
+                id="closeCart" aria-label="Close cart">×</button>
+            <p class="eyebrow">YOUR PICKS</p>
+            <h2>Your bag<span class="brand-dot">.</span></h2>
+            <div id="cartItems" class="cart-items">
+                <p class="empty-cart">Your bag is taking a little nap. Add something tasty!</p>
+            </div>
+            <div class="cart-total"><span>Total</span><strong id="cartTotal">₹0</strong></div><button
+                class="checkout-btn" id="checkoutButton">Place order <span>↗</span></button>
+        </div>
+    </div>
+    <div class="confirm-overlay" id="confirmModal" aria-hidden="true">
+        <section class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><button
+                id="modalClose" class="modal-close" aria-label="Close confirmation">×</button>
+            <p class="eyebrow">ONE LAST THING</p>
+            <h2 id="confirmTitle">Ready to make it <em>official?</em></h2>
+            <p>Your picks are ready. Confirm your order?</p>
+            <div class="modal-actions"><button class="secondary-btn" id="cancelOrder" type="button">Not
+                    yet</button><button class="primary-btn" data-action="confirm-order" type="button">Confirm order
+                    ↗</button></div>
+        </section>
+    </div>
+    <script type="module" src="main.js"></script>
