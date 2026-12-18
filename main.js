@@ -90,15 +90,41 @@ function setupCart() {
   $('#closeCart')?.addEventListener('click', () => overlay?.classList.remove('open'));
   overlay?.addEventListener('click', event => { if (event.target === overlay) overlay.classList.remove('open'); });
 }
+document.getElementById('cartItems')?.addEventListener('click', event => {
+    const button = event.target.closest('.remove-btn');
+    if (!button) return;
+
+    const id = Number(button.dataset.id);
+    cart = cart.filter(item => item.id !== id);
+    updateCart();
+});
 function setupMenuControls() {
   filters?.addEventListener('click', event => { const button = event.target.closest('[data-category]'); if (!button) return; activeCategory = button.dataset.category; filters.querySelectorAll('.filter').forEach(item => item.classList.toggle('active', item === button)); refreshMenu(); });
-  search?.addEventListener('input', debounce(refreshMenu, 300));
+  let searchTimer;
+
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(refreshMenu, 300);
+  });
   sort?.addEventListener('change', refreshMenu);
 }
+grid?.addEventListener('click', event => {
+    const button = event.target.closest('.add-btn');
+    if (!button) return;
+
+    addToCart(Number(button.dataset.id));
+});
+
+featuredGrid?.addEventListener('click', event => {
+    const button = event.target.closest('.add-btn');
+    if (!button) return;
+
+    addToCart(Number(button.dataset.id));
+});
 async function init() {
   setupTheme(); setupDelegation(); setupCart(); setupModal(); setupMenuControls(); setupSlider(); setupSubscribe(); refreshCart();
   const page = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.navbar nav a').forEach(link => link.classList.toggle('active', link.getAttribute('href') === page));
+  ment.querySelectorAll('.navbar nav a').forEach(doculink => link.classList.toggle('active', link.getAttribute('href') === page));
   try {
     menu = await getMenu(); refreshMenu();
     const featured = $('#featuredGrid'); if (featured) renderMenu(menu.slice(0, 3), featured);
