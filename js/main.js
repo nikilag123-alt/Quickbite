@@ -1,5 +1,5 @@
 import { getMenu } from './api.js';
-
+import { requireAuth } from './auth.js';
 import {
     CART_KEY,
     ORDERS_KEY,
@@ -63,7 +63,15 @@ function updateCart() {
 function addToCart(id) {
     const item = menu.find((food) => food.id === Number(id));
 
-    if (!item) return;
+    if (!item) {
+        showToast('Item not found!');
+        return;
+    }
+
+    if (!item.is_available) {
+        showToast('Sorry, this item is unavailable!');
+        return;
+    }
 
     const existing = cart.find((food) => food.id === item.id);
 
@@ -158,7 +166,13 @@ function loadOrders() {
 }
 
 // Place order
-function placeOrder() {
+async function placeOrder() {
+    const authenticated = await requireAuth();
+
+    if (!authenticated) {
+        return;
+    }
+
     if (!cart.length) {
         showToast('Your bag is empty!');
         return;
@@ -187,7 +201,6 @@ function placeOrder() {
 
     showToast('Order placed successfully!');
 }
-
 // Cart panel
 $('#cartButton')?.addEventListener('click', () => {
     overlay?.classList.add('open');
@@ -207,6 +220,12 @@ $('#checkoutButton')?.addEventListener('click', placeOrder);
 
 // Initialize application
 async function init() {
+        // Protect the Orders page
+    if (location.pathname.endsWith('orders.html')) {
+        const authenticated = await requireAuth();
+
+        if (!authenticated) return;
+    }
     setupTheme();
     updateCart();
     loadOrders();
