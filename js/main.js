@@ -257,9 +257,13 @@ async function init() {
         console.error('QuickBite loading error:', error);
 
         if (grid) {
-            grid.innerHTML =
-                '<p class="loading">Unable to load menu. Please use Live Server.</p>';
-        }
+    const message = document.createElement('p');
+
+    message.className = 'loading';
+    message.textContent = 'Unable to load menu. Please use Live Server.';
+
+    grid.replaceChildren(message);
+}
 
         if ($('#detailContent')) {
             renderDetails(null, $('#detailContent'));
