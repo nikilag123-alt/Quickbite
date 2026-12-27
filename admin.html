@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | QuickBite</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .admin-container {
+            max-width: 1150px;
+            margin: 60px auto;
+            padding: 25px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .admin-form {
+            background: var(--white);
+            padding: 25px;
+            border: 1px solid var(--line-card);
+            border-radius: 12px;
+            margin-bottom: 35px;
+        }
+
+        .admin-form input,
+        .admin-form textarea,
+        .admin-search {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0 15px;
+            border: 1px solid var(--line-dark);
+            border-radius: 6px;
+            background: var(--cream);
+            color: var(--navy);
+        }
+
+        .admin-form button,
+        .admin-actions button {
+            padding: 11px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: var(--lime);
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .admin-table-wrap {
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--line-card);
+            text-align: left;
+        }
+
+        .admin-table th {
+            background: var(--cream);
+        }
+
+        .admin-actions button:last-child {
+            background: var(--coral);
+        }
+
+        .admin-pagination {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px;
+            align-items: center;
+        }
+
+        #adminMessage {
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topline">QUICKBITE • ADMIN CONTROL PANEL</div>
+
+    <main class="admin-container">
+
+        <div class="admin-header">
+            <div>
+                <p class="eyebrow">MANAGE YOUR CAFÉ</p>
+                <h1>Admin <em>Dashboard.</em></h1>
+                <p>Manage your QuickBite menu items.</p>
+            </div>
+
+            <a href="index.html" class="primary-btn">Back to website ↗</a>
+        </div>
+
+        <section class="admin-form">
+            <h2 id="formTitle">Add Menu Item</h2>
+
+            <form id="itemForm">
+
+                <input type="hidden" id="itemId">
+
+                <label for="itemName">Item Name</label>
+                <input id="itemName" type="text" required>
+
+                <label for="itemCategory">Category</label>
+                <input id="itemCategory" type="text" required>
+
+                <label for="itemPrice">Price (₹)</label>
+                <input id="itemPrice" type="number" min="0.01" step="0.01" required>
+
+                <label for="itemDescription">Description</label>
+                <textarea id="itemDescription" required></textarea>
+
+                <label for="itemImage">Image URL</label>
+                <input id="itemImage" type="url" required>
+
+                <label>
+                    <input id="itemAvailable" type="checkbox" checked>
+                    Available
+                </label>
+
+                <br>
+
+                <button type="submit" id="saveButton">Save Item</button>
+                <button type="button" id="cancelEdit">Cancel</button>
+
+            </form>
+
+            <p id="adminMessage" role="status"></p>
+        </section>
+
+        <section>
+            <div class="admin-header">
+                <h2>Menu Items</h2>
+                <button class="primary-btn" id="exportCSV">Export CSV ↓</button>
+            </div>
+
+            <input
+                type="search"
+                id="adminSearch"
+                class="admin-search"
+                placeholder="Search menu items..."
+            >
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminItems">
+                        <tr><td colspan="6">Loading menu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-pagination">
+                <button id="previousPage">Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button id="nextPage">Next</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module" src="js/admin.js"></script>
+
+</body>
+</html>
