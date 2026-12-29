@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | QuickBite</title>
+<style>
+:root{color-scheme:light;--bg:#f5f4ee;--ink:#101b2b;--accent:#c8f169}:root[data-theme=dark]{color-scheme:dark;--bg:#111d2b;--ink:#edf4fa;--accent:#c8f169}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:24px}main{width:min(100%,620px);text-align:center}strong{font-size:20px}h1{font-size:clamp(76px,22vw,150px);line-height:1;margin:20px 0 5px;letter-spacing:-.07em}h2{font-size:clamp(26px,7vw,46px);margin:0}p{margin:20px auto;max-width:400px;line-height:1.6}a{display:inline-block;background:var(--accent);color:#101b2b;padding:14px 22px;border-radius:30px;font-weight:700;text-decoration:none}
+</style><script>document.documentElement.dataset.theme=localStorage.getItem('quickbite-theme')||'light'</script></head><body><main><strong>Q • quickbite.</strong><h1>404</h1><h2>Oops, wrong bite!</h2><p>We couldn't find that page. Let's get you back to something delicious.</p><a id="homeLink" href="./index.html">Back to Home ↗</a></main>
+<script>
+// GitHub Pages project sites live under /repository/. Nested mistyped paths must return there.
+const parts = location.pathname.split('/').filter(Boolean);
+if (location.hostname.endsWith('.github.io') && parts.length) document.getElementById('homeLink').href = '/' + encodeURIComponent(parts[0]) + '/index.html';
+else if (location.pathname.split('/').filter(Boolean).length > 1) document.getElementById('homeLink').href = '/index.html';
+</script></body></html>
