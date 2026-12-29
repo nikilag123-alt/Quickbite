@@ -9,8 +9,7 @@ export async function getMenu() {
 }
 
 export const ORDER_COLUMNS = 'id,customer_name,status,total_amount,created_at';
-export const RECEIPT_COLUMNS = 'id,customer_name,status,total_amount,created_at,order_items(id,item_name,qty,unit_price)';
-export async function getOrders(userId) {
+export const RECEIPT_COLUMNS = 'id,customer_name,status,total_amount,created_at,order_items(id,item_name,quantity,price)';export async function getOrders(userId) {
   const client = await getClient();
   const { data, error } = await client.from('orders').select(RECEIPT_COLUMNS)
     .eq('user_id', userId).order('created_at', { ascending: false }).order('id', { ascending: false });
