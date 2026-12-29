@@ -1,62 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Login | QuickBite</title>
-
-    <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-
-    <main class="auth-container">
-
-        <section class="auth-card">
-
-            <h1>Welcome Back!</h1>
-            <p>Login to continue your QuickBite experience.</p>
-
-            <form id="loginForm">
-
-                <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    placeholder="Enter your email"
-                    required
-                >
-
-                <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    placeholder="Enter your password"
-                    required
-                >
-
-                <button type="submit" id="loginButton">
-                    Login
-                </button>
-
-                <p id="authMessage" role="status"></p>
-
-            </form>
-
-            <p>
-                Don't have an account?
-                <a href="signup.html">Create Account</a>
-            </p>
-
-            <a href="index.html">Back to Home</a>
-
-        </section>
-
-    </main>
-
-    <script type="module" src="js/auth.js"></script>
-    
-
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account | QuickBite</title><link rel="stylesheet" href="css/style.css"><script>document.documentElement.dataset.theme=localStorage.getItem('quickbite-theme')||'light'</script></head><body>
+<main class="auth-layout">
+<section class="auth-art"><a class="brand" href="login.html"><span class="brand-mark">Q</span> quickbite<span class="brand-dot">.</span></a><div><p class="eyebrow">YOUR NEXT FAVOURITE IS HERE</p><h1>Big cravings.<br><em>Good energy.</em></h1><p>Sign in to explore fresh bites and keep all your orders together.</p></div></section>
+<section class="cloud-card auth-card"><button class="theme-toggle" id="themeToggle" type="button">☾ Dark</button><p class="eyebrow">YOUR QUICKBITE ACCOUNT</p><h1 id="authTitle">Welcome back.</h1>
+<form id="authForm" class="cloud-form" novalidate><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"><p id="authMessage" role="status" aria-live="polite"></p><button class="primary-btn" id="authSubmit" type="submit">Log in ↗</button></form>
+<button class="secondary-btn" id="authMode" type="button">New customer? Sign up</button>
+<a id="adminLink" class="secondary-btn" href="login.html?admin=1">Admin login</a></section></main><div id="toast" class="toast" role="status"></div><script type="module" src="js/login.js"></script></body></html>

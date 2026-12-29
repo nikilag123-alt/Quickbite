@@ -1,264 +1,146 @@
-import { supabase } from './supabaseClient.js';
+import { requireAdmin } from './auth.js';
+import { getClient } from './supabaseClient.js';
+import { ITEM_COLUMNS, ORDER_COLUMNS } from './api.js';
+import { el, action, money, setupTheme, debounce } from './utils.js';
+import { showToast, openModal, closeModal } from './ui.js';
+import { makeCSV } from './csv.js';
 
-const $ = selector => document.querySelector(selector);
-
-let items = [];
-let currentPage = 1;
-const pageSize = 5;
-
-const form = $('#itemForm');
-const table = $('#adminItems');
-const message = $('#adminMessage');
-
-function showMessage(text, error = false) {
-    message.textContent = text;
-    message.style.color = error ? 'red' : 'green';
+const $ = id => document.getElementById(id);
+const PAGE_SIZE = 5;
+const STATUSES = ['pending','preparing','completed','cancelled'];
+let page = 1, pages = 1, sequence = 0, client, archiveId = null, busy = false;
+const filters = () => ({ term: $('orderSearch').value.trim(), status: $('statusFilter').value });
+// The same query builder drives the visible page and full filtered CSV export.
+function queryOrders(filter, start, size, count = false) {
+  let query = client.from('orders').select(ORDER_COLUMNS, count ? { count: 'exact' } : {});
+  if (filter.status) query = query.eq('status', filter.status);
+  if (filter.term) {
+    // Treat %, _ and backslash in the user's input literally.
+    const term = filter.term.replace(/[\\%_]/g, char => '\\' + char);
+    query = query.ilike('search_text', '%' + term + '%');
+  }
+  return query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(start, start + size - 1);
 }
-
-// Check admin permission
-async function checkAdmin() {
-    const { data, error } = await supabase.auth.getUser();
-
-    if (error || !data.user) {
-        location.href = 'login.html';
-        return false;
-    }
-
-    if (data.user.app_metadata?.role !== 'admin') {
-        document.body.innerHTML = `
-            <h1>Access Denied</h1>
-            <p>Admin permission is required.</p>
-            <a href="index.html">Return Home</a>
-        `;
-        return false;
-    }
-
-    return true;
+function messageRow(message) {
+  const row = el('tr'), cell = el('td', '', message); cell.colSpan = 5; row.append(cell);
+  $('adminOrders').replaceChildren(row);
 }
-
-// Load menu items
-async function loadItems() {
-    const { data, error } = await supabase
-        .from('items')
-        .select('*')
-        .order('id', { ascending: true });
-
-    if (error) {
-        showMessage(error.message, true);
-        return;
-    }
-
-    items = data || [];
-    renderItems();
+function renderOrders(orders) {
+  $('adminOrders').replaceChildren();
+  if (!orders.length) { messageRow('No matching orders.'); return; }
+  for (const order of orders) {
+    const row = el('tr'), select = el('select', 'cloud-control');
+    select.dataset.orderId = order.id; select.dataset.previous = order.status;
+    select.setAttribute('aria-label', 'Status for order ' + order.id);
+    for (const value of STATUSES) { const option = el('option', '', value); option.value = value; select.append(option); }
+    select.value = order.status;
+    const statusCell = el('td'); statusCell.append(select);
+    row.append(el('td', '', '#' + order.id), el('td', '', order.customer_name), el('td', '', new Date(order.created_at).toLocaleString('en-IN')), statusCell, el('td', '', money(order.total_amount)));
+    $('adminOrders').append(row);
+  }
 }
-
-// Display menu items
-function renderItems() {
-    const search = $('#adminSearch').value.toLowerCase();
-
-    const filtered = items.filter(item =>
-        `${item.name} ${item.category}`
-            .toLowerCase()
-            .includes(search)
-    );
-
-    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-
-    currentPage = Math.min(currentPage, totalPages);
-
-    const start = (currentPage - 1) * pageSize;
-    const pageItems = filtered.slice(start, start + pageSize);
-
-    table.replaceChildren();
-
-    if (!pageItems.length) {
-        const row = document.createElement('tr');
-        const cell = document.createElement('td');
-
-        cell.colSpan = 6;
-        cell.textContent = 'No menu items found.';
-        row.appendChild(cell);
-        table.appendChild(row);
-    }
-
-    pageItems.forEach(item => {
-        const row = document.createElement('tr');
-
-        const values = [
-            item.id,
-            item.name,
-            item.category,
-            `₹${item.price}`,
-            item.is_deleted ? 'Deleted' :
-                item.is_available ? 'Available' : 'Unavailable'
-        ];
-
-        values.forEach(value => {
-            const cell = document.createElement('td');
-            cell.textContent = value ?? '';
-            row.appendChild(cell);
-        });
-
-        const actions = document.createElement('td');
-        actions.className = 'admin-actions';
-
-        if (!item.is_deleted) {
-            const edit = document.createElement('button');
-            edit.textContent = 'Edit';
-            edit.addEventListener('click', () => editItem(item));
-
-            const remove = document.createElement('button');
-            remove.textContent = 'Delete';
-            remove.addEventListener('click', () => deleteItem(item.id));
-
-            actions.append(edit, remove);
-        }
-
-        row.appendChild(actions);
-        table.appendChild(row);
-    });
-
-    $('#pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
-    $('#previousPage').disabled = currentPage === 1;
-    $('#nextPage').disabled = currentPage === totalPages;
+async function loadOrders() {
+  const token = ++sequence;
+  $('prevPage').disabled = $('nextPage').disabled = true;
+  $('orderSummary').textContent = 'Loading orders…';
+  try {
+    const { data, count, error } = await queryOrders(filters(), (page - 1) * PAGE_SIZE, PAGE_SIZE, true);
+    if (token !== sequence) return; // An older response must not overwrite new search results.
+    if (error) throw error;
+    pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+    if (page > pages) { page = pages; return loadOrders(); }
+    $('pageLabel').textContent = 'Page ' + page + ' of ' + pages;
+    $('orderSummary').textContent = count + ' matching order' + (count === 1 ? '' : 's');
+    renderOrders(data);
+    $('prevPage').disabled = page <= 1; $('nextPage').disabled = page >= pages;
+  } catch { if (token === sequence) { messageRow('Unable to load orders. Try again.'); $('orderSummary').textContent = 'Connection or permission error.'; } }
 }
-
-// Save item
-form.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const id = $('#itemId').value;
-
-    const item = {
-        name: $('#itemName').value.trim(),
-        category: $('#itemCategory').value.trim(),
-        price: Number($('#itemPrice').value),
-        description: $('#itemDescription').value.trim(),
-        image_url: $('#itemImage').value.trim(),
-        is_available: $('#itemAvailable').checked
-    };
-
-    if (!Number.isFinite(item.price) || item.price <= 0) {
-        showMessage('Enter a valid price.', true);
-        return;
+async function loadCatalog() {
+  const target = $('catalogGrid');
+  target.replaceChildren(el('p', '', 'Loading catalog…'));
+  try {
+    const { data, error } = await client.from('items').select(ITEM_COLUMNS).order('id');
+    if (error) throw error;
+    target.replaceChildren();
+    if (!data.length) target.append(el('p', '', 'No catalog items.'));
+    for (const item of data) {
+      const card = el('article', 'admin-item'), controls = el('div', 'admin-item-controls');
+      const stock = action(item.is_available ? 'Mark out of stock' : 'Mark in stock', 'stock', item.id);
+      stock.dataset.available = String(item.is_available);
+      const archive = action(item.is_archived ? 'Restore item' : 'Archive item', item.is_archived ? 'restore' : 'archive', item.id);
+      archive.dataset.name = item.name;
+      stock.disabled = item.is_archived;
+      controls.append(stock, archive);
+      card.append(el('h3', '', item.name), el('p', '', money(item.price)), el('span', 'stock-label', item.is_archived ? 'Archived' : item.is_available ? 'In stock' : 'Out of stock'), controls);
+      target.append(card);
     }
-
-    const button = $('#saveButton');
-    button.disabled = true;
-
+  } catch { target.replaceChildren(el('p', '', 'Unable to load catalog. Check admin permissions.')); }
+}
+async function updateCatalog(id, patch) {
+  if (busy) return;
+  busy = true;
+  $('catalogGrid').querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    // .select('id').single() detects zero updated rows (including RLS rejection).
+    const { error } = await client.from('items').update(patch).eq('id', id).select('id').single();
+    if (error) throw error;
+    showToast('Catalog updated.');
+  } catch { showToast('Catalog update failed. Check your permissions or connection.'); }
+  finally { busy = false; await loadCatalog(); }
+}
+function dismissArchive() { archiveId = null; closeModal($('archiveModal')); }
+async function exportCSV() {
+  const button = $('exportCSV');
+  if (button.disabled) return;
+  const filter = filters(), step = 100, all = [];
+  button.disabled = true; button.textContent = 'Exporting…';
+  try {
+    // Iterate pages, not just the visible five records. Respect the API row limit.
+    for (let offset = 0; ; offset += step) {
+      const { data, error } = await queryOrders(filter, offset, step);
+      if (error) throw error;
+      all.push(...data); if (data.length < step) break;
+    }
+    const csv = makeCSV(all);
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+    const anchor = el('a'); anchor.href = url; anchor.download = 'orders-report.csv';
+    document.body.append(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Exported ' + all.length + ' filtered order(s).');
+  } catch { showToast('Could not export orders. Retry when connected.'); }
+  finally { button.disabled = false; button.textContent = 'Export CSV ↓'; }
+}
+async function init() {
+  setupTheme(); if (!await requireAdmin()) return;
+  client = await getClient();
+  const delayed = debounce(loadOrders, 300);
+  $('orderSearch').addEventListener('input', () => { page = 1; sequence++; $('prevPage').disabled = $('nextPage').disabled = true; delayed(); });
+  $('statusFilter').addEventListener('change', () => { page = 1; loadOrders(); });
+  $('prevPage').addEventListener('click', () => { if (page > 1) { page--; loadOrders(); } });
+  $('nextPage').addEventListener('click', () => { if (page < pages) { page++; loadOrders(); } });
+  $('exportCSV').addEventListener('click', exportCSV);
+  $('refreshCatalog').addEventListener('click', () => { if (!busy) loadCatalog(); });
+  $('catalogGrid').addEventListener('click', event => {
+    const btn = event.target.closest('[data-action]'); if (!btn || busy) return;
+    const id = Number(btn.dataset.id);
+    if (btn.dataset.action === 'stock') updateCatalog(id, { is_available: btn.dataset.available !== 'true' });
+    if (btn.dataset.action === 'restore') updateCatalog(id, { is_archived: false });
+    if (btn.dataset.action === 'archive') { archiveId = id; $('archiveMessage').textContent = 'Hide ' + btn.dataset.name + ' from the live menu? Existing receipts will remain unchanged.'; openModal($('archiveModal')); }
+  });
+  $('archiveCancel').addEventListener('click', dismissArchive);
+  $('archiveModal').addEventListener('click', e => { if (e.target === $('archiveModal')) dismissArchive(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') dismissArchive(); });
+  $('archiveConfirm').addEventListener('click', () => { const id = archiveId; dismissArchive(); if (id !== null) updateCatalog(id, { is_archived: true }); });
+  $('adminOrders').addEventListener('change', async event => {
+    const select = event.target.closest('[data-order-id]'); if (!select) return;
+    select.disabled = true;
     try {
-        const result = id
-            ? await supabase.from('items').update(item).eq('id', id)
-            : await supabase.from('items').insert(item);
-
-        if (result.error) throw result.error;
-
-        showMessage(id ? 'Item updated!' : 'Item added!');
-
-        resetForm();
-        await loadItems();
-
-    } catch (error) {
-        showMessage(error.message, true);
-    } finally {
-        button.disabled = false;
-    }
-});
-
-// Edit item
-function editItem(item) {
-    $('#itemId').value = item.id;
-    $('#itemName').value = item.name;
-    $('#itemCategory').value = item.category;
-    $('#itemPrice').value = item.price;
-    $('#itemDescription').value = item.description || '';
-    $('#itemImage').value = item.image_url || '';
-    $('#itemAvailable').checked = item.is_available;
-
-    $('#formTitle').textContent = 'Edit Menu Item';
-    $('#saveButton').textContent = 'Update Item';
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+      const { error } = await client.from('orders').update({ status: select.value }).eq('id', Number(select.dataset.orderId)).select('id').single();
+      if (error) throw error;
+      showToast('Order status updated.'); await loadOrders();
+    } catch { select.value = select.dataset.previous; showToast('Status update failed.'); }
+    finally { select.disabled = false; }
+  });
+  await Promise.all([loadCatalog(), loadOrders()]);
 }
-
-// Soft delete
-async function deleteItem(id) {
-    if (!confirm('Hide this item from the customer menu?')) return;
-
-    const { error } = await supabase
-        .from('items')
-        .update({ is_deleted: true })
-        .eq('id', id);
-
-    if (error) {
-        showMessage(error.message, true);
-        return;
-    }
-
-    showMessage('Item hidden successfully.');
-    await loadItems();
-}
-
-// Reset form
-function resetForm() {
-    form.reset();
-    $('#itemId').value = '';
-    $('#formTitle').textContent = 'Add Menu Item';
-    $('#saveButton').textContent = 'Save Item';
-}
-
-// Pagination
-$('#previousPage').addEventListener('click', () => {
-    if (currentPage > 1) {
-        currentPage--;
-        renderItems();
-    }
-});
-
-$('#nextPage').addEventListener('click', () => {
-    currentPage++;
-    renderItems();
-});
-
-$('#adminSearch').addEventListener('input', () => {
-    currentPage = 1;
-    renderItems();
-});
-
-$('#cancelEdit').addEventListener('click', resetForm);
-
-// CSV export
-$('#exportCSV').addEventListener('click', () => {
-    const headers = ['ID', 'Name', 'Category', 'Price', 'Available', 'Deleted'];
-
-    const rows = items.map(item => [
-        item.id,
-        item.name,
-        item.category,
-        item.price,
-        item.is_available,
-        item.is_deleted
-    ]);
-
-    const csv = [headers, ...rows]
-        .map(row => row.map(value =>
-            `"${String(value ?? '').replace(/"/g, '""')}"`
-        ).join(','))
-        .join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'quickbite-menu.csv';
-    link.click();
-
-    URL.revokeObjectURL(url);
-});
-
-// Start dashboard
-if (await checkAdmin()) {
-    $('#cancelEdit').click();
-    await loadItems();
-}
+init();
